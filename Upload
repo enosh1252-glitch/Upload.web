@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Upload - Your Video Sharing Platform</title>
+<style>
+  /* Basic Reset */
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+  }
+  body {
+    font-family: Arial, sans-serif;
+    background: #f9f9f9;
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background-color: #ff0000;
+    color: #fff;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 {
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+  nav button, nav a {
+    background: white;
+    color: #ff0000;
+    border: none;
+    border-radius: 3px;
+    font-weight: bold;
+    padding: 8px 15px;
+    margin-left: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.3s ease;
+  }
+  nav button:hover, nav a:hover {
+    background: #ff4d4d;
+    color: white;
+  }
+  main {
+    flex-grow: 1;
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px;
+  }
+  .videos-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
+    gap: 20px;
+  }
+  .video-card {
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px #ccc;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .video-thumbnail {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+  }
+  .video-info {
+    flex-grow: 1;
+    padding: 10px 15px;
+  }
+  .video-info h3 {
+    font-size: 18px;
+    margin-bottom: 6px;
+  }
+  .video-info p {
+    font-size: 14px;
+    color: #666;
+  }
+  /* Forms Styling */
+  .form-popup {
+    background: white;
+    max-width: 400px;
+    margin: 0 auto;
+    padding: 25px 30px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  }
+  label {
+    font-weight: bold;
+    margin-top: 12px;
+    display: block;
+  }
+  input[type="text"], 
+  input[type="email"], 
+  input[type="password"],
+  input[type="file"] {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+  }
+  input[type="file"] {
+    padding: 3px;
+  }
+  button.submit-btn {
+    background: #ff0000;
+    color: white;
+    border: none;
+    font-weight: bold;
+    margin-top: 20px;
+    padding: 12px;
+    width: 100%;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 17px;
+  }
+  button.submit-btn:hover {
+    background: #cc0000;
+  }
+  .form-link {
+    margin-top: 12px;
+    font-size: 14px;
+    text-align: center;
+  }
+  .form-link a {
+    color: #ff0000;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  .form-link a:hover {
+    text-decoration: underline;
+  }
+  footer {
+    text-align: center;
+    padding: 15px;
+    background: #eee;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #888;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Upload</h1>
+  <nav>
+    <button id="loginBtn">Login</button>
+    <button id="signupBtn">Sign Up</button>
+  </nav>
+</header>
+
+<main>
+  <section id="uploadSection" style="display:none; max-width:500px; margin: 0 auto 40px;">
+    <h2>Upload Your Video or Photo</h2>
+    <form id="uploadForm" class="form-popup">
+      <label for="videoTitle">Title</label>
+      <input type="text" id="videoTitle" name="videoTitle" placeholder="Enter title" required />
+      
+      <label for="videoDesc">Description</label>
+      <input type="text" id="videoDesc" name="videoDesc" placeholder="Enter description" required />
+      
+      <label for="mediaFile">Select file (video/photo)</label>
+      <input type="file" id="mediaFile" name="mediaFile" accept="video/*,image/*" required />
+      
+      <button class="submit-btn" type="submit">Upload</button>
+    </form>
+  </section>
+
+  <section>
+    <h2>Featured Videos</h2>
+    <div class="videos-grid" id="videosGrid">
+      <div class="video-card">
+        <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="Sample Video" class="video-thumbnail" />
+        <div class="video-info">
+          <h3>Sample Video Title</h3>
+          <p>Uploaded by UploadAdmin</p>
+        </div>
+      </div>
+      <!-- More videos added dynamically -->
+    </div>
+  </section>
+</main>
+
+<!-- Login Form -->
+<div id="loginForm" class="form-popup" style="display:none; max-width: 400px; margin: 20px auto; box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+  <h2>Login to Upload</h2>
+  <form id="formLogin">
+    <label for="loginEmail">Email</label>
+    <input type="email" id="loginEmail" name="loginEmail" placeholder="Enter your email" required />
+    
+    <label for="loginPassword">Password</label>
+    <input type="password" id="loginPassword" name="loginPassword" placeholder="Enter your password" required />
+    
+    <button class="submit-btn" type="submit">Login</button>
+  </form>
+  <div class="form-link">Don't have an account? <a id="toSignup" href="#">Sign Up</a></div>
+</div>
+
+<!-- Sign Up Form -->
+<div id="signupForm" class="form-popup" style="display:none; max-width: 400px; margin: 20px auto; box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+  <h2>Create an Account</h2>
+  <form id="formSignup">
+    <label for="signupName">Full Name</label>
+    <input type="text" id="signupName" name="signupName" placeholder="Your full name" required />
+    
+    <label for="signupEmail">Email</label>
+    <input type="email" id="signupEmail" name="signupEmail" placeholder="Your email" required />
+    
+    <label for="signupPassword">Password</label>
+    <input type="password" id="signupPassword" name="signupPassword" placeholder="Create a password" required />
+    
+    <button class="submit-btn" type="submit">Sign Up</button>
+  </form>
+  <div class="form-link">Already have an account? <a id="toLogin" href="#">Login</a></div>
+</div>
+
+<footer>
+  &copy; 2025 Upload. All rights reserved.
+</footer>
+
+<script>
+  const loginBtn = document.getElementById("loginBtn");
+  const signupBtn = document.getElementById("signupBtn");
+  const loginForm = document.getElementById("loginForm");
+  const signupForm = document.getElementById("signupForm");
+  const toSignup = document.getElementById("toSignup");
+  const toLogin = document.getElementById("toLogin");
+  const uploadSection = document.getElementById("uploadSection");
+  const videosGrid = document.getElementById("videosGrid");
+
+  let currentUser = null;
+  let videos = [
+    {
+      title: "Sample Video Title",
+      uploader: "UploadAdmin",
+      thumbnail: "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
+    }
+  ];
+
+  function showLogin() {
+    signupForm.style.display = "none";
+    loginForm.style.display = "block";
+    uploadSection.style.display = "none";
+  }
+  function showSignup() {
+    loginForm.style.display = "none";
+    signupForm.style.display = "block";
+    uploadSection.style.display = "none";
+  }
+  function showUpload() {
+    loginForm.style.display = "none";
+    signupForm.style.display = "none";
+    uploadSection.style.display = "block";
+  }
+
+  loginBtn.addEventListener("click", () => {
+    if(currentUser) {
+      alert('You are already logged in as ' + currentUser.name);
+    } else {
+      showLogin();
+    }
+  });
+
+  signupBtn.addEventListener("click", () => {
+    if(currentUser) {
+      alert('You are already logged in as ' + currentUser.name);
+    } else {
+      showSignup();
+    }
+  });
+
+  toSignup.addEventListener("click", (e) => {
+    e.preventDefault();
+    showSignup();
+  });
+  toLogin.addEventListener("click", (e) => {
+    e.preventDefault();
+    showLogin();
+  });
+
+  document.getElementById("formLogin").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const email = e.target.loginEmail.value.trim();
+    const password = e.target.loginPassword.value;
+    if(email && password) {
+      // Mock login (in real app check backend)
+      currentUser = {name: email.split('@')[0], email};
+      alert("Logged in as " + currentUser.name);
+      loginForm.style.display = "none";
+      uploadSection.style.display = "block";
+      renderVideos();
+    }
+  });
+
+  document.getElementById("formSignup").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = e.target.signupName.value.trim();
+    const email = e.target.signupEmail.value.trim();
+    const password = e.target.signupPassword.value;
+    if(name && email && password) {
+      // Mock signup (in real app register user in backend)
+      currentUser = {name, email};
+      alert("Account created for " + currentUser.name);
+      signupForm.style.display = "none";
+      uploadSection.style.display = "block";
+      renderVideos();
+    }
+  });
+
+  document.getElementById("uploadForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if(!currentUser) {
+      alert("Please login to upload.");
+      showLogin();
+      return;
+    }
+    const title = e.target.videoTitle.value.trim();
+    const description = e.target.videoDesc.value.trim();
+    const fileInput = e.target.mediaFile;
+    if(title && description && fileInput.files.length > 0) {
+      const file = fileInput.files[0];
+      const url = URL.createObjectURL(file);
+      const newVideo = {
+        title,
+        uploader: currentUser.name,
+        thumbnail: file.type.startsWith("video/") ?
+          "https://img.icons8.com/ios-filled/50/000000/video-file.png" :
+          "https://img.icons8.com/ios-filled/50/000000/picture.png",
+        videoUrl: url,
+        description
+      };
+      videos.unshift(newVideo);
+      e.target.reset();
+      alert("Upload successful!");
+      renderVideos();
+    }
+  });
+
+  function renderVideos() {
+    videosGrid.innerHTML = "";
+    videos.forEach(video => {
+      const card = document.createElement("div");
+      card.className = "video-card";
+      const thumb = document.createElement("img");
+      thumb.className = "video-thumbnail";
+      thumb.src = video.thumbnail;
+      thumb.alt = video.title;
+
+      const info = document.createElement("div");
+      info.className = "video-info";
+
+      const title = document.createElement("h3");
+      title.textContent = video.title;
+
+      const uploader = document.createElement("p");
+      uploader.textContent = "Uploaded by " + video.uploader;
+
+      info.appendChild(title);
+      info.appendChild(uploader);
+      card.appendChild(thumb);
+      card.appendChild(info);
+
+      videosGrid.appendChild(card);
+    });
+  }
+
+  // On page load, show no forms, just videos grid and login/signup buttons
+  renderVideos();
+</script>
+
+</body>
+</html>
